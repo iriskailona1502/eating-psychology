@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Eating Psychology Deep Scan — Исправленная версия</title>
+<style>
+  :root{
+    --sage:#9aaea0;
+    --sand:#e9dcc9;
+    --char:#2f2f2f;
+    --muted:#7a7a7a;
+    --bg:#fbfbf9;
+    --card:#ffffff;
+    --radius:12px;
+    --transition:300ms;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--char);
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#fbfbf9 0%, #f6f6f4 100%);}
+  .app{
+    max-width:920px;margin:36px auto;padding:28px;background:transparent;
+  }
+  header{
+    display:flex;align-items:center;gap:16px;margin-bottom:18px;
+  }
+  .logo{
+    width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--sage),#7fa991);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:0 6px 18px rgba(41,47,43,0.08);
+  }
+  h1{font-size:20px;margin:0}
+  p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(45,50,48,0.06);
+  }
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .stage{
+    margin-top:18px;
+  }
+  .question-area{
+    position:relative;min-height:220px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .q-progress{height:8px;background:linear-gradient(90deg,var(--sand),#f3e9d6);border-radius:8px;overflow:hidden}
+  .q-progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),#78a287);width:0%;transition:width var(--transition) ease;}
+  .question{
+    margin-top:12px;font-size:18px;font-weight:600;color:var(--char);
+  }
+  .options{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:8px;
+  }
+  .option{
+    background:linear-gradient(180deg,#ffffff, #fbfbfb);
+    border:1px solid rgba(47,47,47,0.06);
+    padding:14px;border-radius:12px;cursor:pointer;transition:all var(--transition);min-height:72px;display:flex;align-items:flex-start;gap:10px;
+    box-shadow:0 6px 16px rgba(38,44,40,0.04);
+  }
+  .option .label{
+    font-weight:700;color:var(--muted);min-width:24px;
+  }
+  .option .text{font-size:14px;color:var(--char)}
+  .option:hover{transform:translateY(-6px)}
+  .option.selected{
+    border:2px solid var(--sage);
+    background:linear-gradient(180deg,var(--sand),#f8efe0);
+    box-shadow:0 10px 28px rgba(123,140,117,0.12);
+    transform:none;
+  }
+  /* Simple, correct animation classes (fixed bug: previous class left elements invisible) */
+  .anim { opacity:0; transform:translateY(12px); transition: opacity var(--transition) ease, transform var(--transition) ease; }
+  .anim.show { opacity:1; transform:none; }
+  .muted{color:var(--muted);font-size:13px;margin-top:8px}
+  .small{font-size:13px;color:var(--muted)}
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+  .btn{
+    background:var(--sage);border:none;color:white;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(122,156,136,0.14);
+  }
+  .btn.ghost{background:transparent;color:var(--char);border:1px solid rgba(47,47,47,0.06)}
+  .center-note{padding:18px;text-align:center;color:var(--muted);border-radius:10px;background:linear-gradient(180deg,rgba(154,174,160,0.06),rgba(233,220,201,0.02));}
+  /* DEBQ scale */
+  .scale{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .scale .point{
+    flex:1;padding:10px;border-radius:10px;text-align:center;background:#fff;border:1px solid rgba(47,47,47,0.06);cursor:pointer;transition:all var(--transition);
+    font-weight:600;font-size:13px;color:var(--muted);
+  }
+  .scale .point.selected{background:linear-gradient(180deg,var(--sage),#78a287);color:white;border-color:var(--sage);box-shadow:0 10px 18px rgba(122,174,140,0.12)}
+  /* result dashboard */
+  .dashboard{
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .result-header{
+    display:flex;align-items:center;gap:16px;
+  }
+  .type-badge{
+    padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,var(--sage),#7fa991);color:white;font-weight:700;
+    box-shadow:0 10px 24px rgba(122,160,128,0.12);
+  }
+  .metrics{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .metric{
+    background:linear-gradient(180deg,#ffffff,#fbfbfb);padding:12px;border-radius:12px;border:1px solid rgba(47,47,47,0.04);
+  }
+  .metric .label{display:flex;justify-content:space-between;font-weight:700;color:var(--muted);font-size:13px;}
+  .bar{height:14px;background:#f1efe9;border-radius:10px;margin-top:8px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),#6fa07b);width:0%;transition:width 600ms ease;border-radius:10px}
+  .synthesis{background:linear-gradient(180deg,#fff,#fbfbfb);padding:14px;border-radius:12px;border:1px solid rgba(47,47,47,0.04);}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .btn.secondary{background:transparent;border:2px solid var(--char);color:var(--char)}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:720px){
+    .options{grid-template-columns:1fr}
+    .result-header{flex-direction:column;align-items:flex-start;gap:10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">EP</div>
+    <div>
+      <h1>Eating Psychology Deep Scan</h1>
+      <p class="lead">Первая фаза: Типология личности — 10 вопросов. Интерфейс на русском.</p>
+    </div>
+  </header>
+
+  <main class="card" id="mainCard">
+    <div id="intro" class="center stage">
+      <div style="max-width:680px">
+        <h2 style="margin:0 0 8px">Фаза 1 — Типология личности</h2>
+        <p class="muted">Ответьте честно. После выбора вариант автоматически переходит к следующему вопросу.</p>
+        <div style="height:18px"></div>
+        <div class="center-note">10 коротких вопросов. В конце — второй этап (DEBQ). Все ответы остаются локальными в вашем браузере.</div>
+        <div style="height:16px"></div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+          <button class="btn" id="startBtn">Начать тест</button>
+          <button class="btn ghost" id="restartIntro" style="display:none">Пройти заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="qArea" style="display:none">
+      <div class="q-progress" aria-hidden><i id="progFill"></i></div>
+      <div class="question-area">
+        <div id="qCard">
+          <div class="question" id="qText">Вопрос текст</div>
+          <div class="options" id="options"></div>
+          <div class="muted" id="qHint">Выберите вариант, чтобы продолжить</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="transition" style="display:none" class="center stage">
+      <div style="max-width:640px">
+        <h2>Второй этап: Исследуем ваши биологические и эмоциональные реакции на еду</h2>
+        <p class="muted">Через несколько секунд начнется блок опроса DEBQ — 15 утверждений с шкалой от «Никогда» до «Очень часто».</p>
+        <div style="height:12px"></div>
+        <div class="center-note">Подготовьтесь выделить честные ответы — они помогут синтезу финального отчета.</div>
+      </div>
+    </div>
+
+    <div id="deqbArea" style="display:none">
+      <div class="q-progress" aria-hidden><i id="deqbProg"></i></div>
+      <div class="question-area">
+        <div id="deqbCard">
+          <div class="question" id="deqbQ">DEBQ вопрос</div>
+          <div class="scale" id="scaleOptions"></div>
+          <div class="muted" id="deqbHint">Выберите частоту — и опрос перейдет к следующему утверждению.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultArea" style="display:none">
+      <div class="dashboard">
+        <div class="result-header">
+          <div class="type-badge" id="typeBadge">Тип</div>
+          <div>
+            <h2 style="margin:0">Ваш психологический код питания: Синергия характера и привычек</h2>
+            <p class="muted" style="margin-top:6px">Консолидированный результат двух этапов: тип личности + поведение при еде (DEBQ).</p>
+          </div>
+        </div>
+
+        <div class="card metric">
+          <div class="label"><span>Тип личности</span><span id="typeName" style="font-weight:800"></span></div>
+          <div style="height:8px"></div>
+          <div id="typeDesc" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px">DEBQ — Метрики питания</h3>
+          <div class="metrics">
+            <div class="metric">
+              <div class="label"><span>Ограничительное питание</span><span id="resVal">0%</span></div>
+              <div class="bar"><i id="resBar"></i></div>
+            </div>
+            <div class="metric">
+              <div class="label"><span>Эмоциональное питание</span><span id="emoVal">0%</span></div>
+              <div class="bar"><i id="emoBar"></i></div>
+            </div>
+            <div class="metric">
+              <div class="label"><span>Экстернальное питание</span><span id="extVal">0%</span></div>
+              <div class="bar"><i id="extBar"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card synthesis" id="synthesisBlock">
+          <h3 style="margin:0 0 8px">Почему вы едите именно так</h3>
+          <div id="synthesisText" style="color:var(--char);line-height:1.5"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px">Интегрированное заключение</h3>
+          <div style="color:var(--muted);line-height:1.5">
+            <p style="margin:0 0 8px"><strong>Ваш характер — это почва, а ваши привычки DEBQ — это то, как вы адаптируетесь к жизни через еду.</strong></p>
+            <div id="actionSteps"></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="actions">
+            <button class="btn" id="savePng">Сохранить как изображение</button>
+            <button class="btn secondary" id="printPdf">Сохранить как PDF (печать)</button>
+            <button class="btn ghost" id="restartBtn">Пройти заново</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div>Приложение работает локально — данные не покидают ваш браузер.</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Questions Phase 1 (10) — Russian. Options map: a=Перфекционист, b=Опекун, c=Достигатор, d=Миротворец
+  const personalityQs = [
+    {
+      q: "Как вы реагируете на критику на работе?",
+      a: "Анализирую ошибки, чтобы стать безупречным.",
+      b: "Расстраиваюсь, если это задевает чувства других.",
+      c: "Воспринимаю как вызов стать еще лучше.",
+      d: "Стараюсь сгладить углы, чтобы не было конфликта."
+    },
+    {
+      q: "Как выглядит ваш идеальный вечер?",
+      a: "Точное планирование и продуктивность даже вечера.",
+      b: "Время с близкими, забота о ком-то.",
+      c: "Встречи с коллегами или работа над проектом — ощущение прогресса.",
+      d: "Спокойный вечер дома с расслаблением и ни о чем не думать."
+    },
+    {
+      q: "Что чаще всего вызывает у вас страх?",
+      a: "Не соответствовать собственным высоким стандартам.",
+      b: "Подвести или обидеть близких людей.",
+      c: "Не достигнуть важной цели, упустить шанс.",
+      d: "Конфликты и напряженная атмосфера в отношениях."
+    },
+    {
+      q: "Как вы принимаете решения в сложных ситуациях?",
+      a: "Подробный анализ, чтобы исключить ошибку.",
+      b: "Учитываю чувства других и их потребности.",
+      c: "Быстро действую, ориентируясь на результат.",
+      d: "Ищу компромисс, чтобы сохранить мир."
+    },
+    {
+      q: "Как вы относитесь к правилам и структуре?",
+      a: "Следую им строго — порядок важен.",
+      b: "Правила важны, если они защищают людей.",
+      c: "Правила — инструмент для достижения целей.",
+      d: "Гибкость важнее фиксированных правил."
+    },
+    {
+      q: "Что приносит вам чувство удовлетворения?",
+      a: "Совершенно выполненная задача.",
+      b: "Когда кто-то благодарит и чувствует себя лучше.",
+      c: "Конкретный успех, признание или повышение.",
+      d: "Когда все вокруг спокойны и комфортно."
+    },
+    {
+      q: "Как вы решаете конфликты?",
+      a: "Ищу справедливое и правильное решение.",
+      b: "Пытаюсь понять и поддержать, смягчая боль другого.",
+      c: "Стремлюсь к быстрому разрешению, чтобы двигаться дальше.",
+      d: "Отступаю или сглаживаю, чтобы сохранить гармонию."
+    },
+    {
+      q: "Как бы вы охарактеризовали свой стиль работы?",
+      a: "Тщательный, дотошный, ориентирован на качество.",
+      b: "Командный, поддерживающий, внимательный к коллегам.",
+      c: "Энергичный, целеустремлённый, ориентирован на результат.",
+      d: "Равномерный, без лишнего стресса, плавный темп."
+    },
+    {
+      q: "Как вы испытываете чувство вины?",
+      a: "Если не сделали всё идеально — мучает совесть.",
+      b: "Если обидели или подвели другого человека.",
+      c: "Если потерял возможность или подвёл команду.",
+      d: "Если из-за меня возник конфликт или дискомфорт."
+    },
+    {
+      q: "Какая фраза больше всего про вас?",
+      a: "«Лучше сделать идеально, чем быстро.»",
+      b: "«Важно, чтобы люди были в порядке.»",
+      c: "«Движение и достижения определяют меня.»",
+      d: "«Спокойствие и баланс превыше всего.»"
+    }
+  ];
+
+  // DEBQ 15 statements in Russian; groups: restrained (res), emotional (emo), external (ext) — 5 each
+  const deqbQs = [
+    // Restrained (Ограничительное)
+    {q:"Я сознательно ограничиваю количество еды, чтобы контролировать вес.", scale:"res"},
+    {q:"Я избегаю перекусов между приемами пищи, даже если голоден(на).", scale:"res"},
+    {q:"Я стараюсь тщательно отслеживать размер порций.", scale:"res"},
+    {q:"Я откладываю еду, чтобы не есть слишком много сразу.", scale:"res"},
+    {q:"Я ограничиваю себя в еде, даже когда очень хочется.", scale:"res"},
+    // Emotional (Эмоциональное)
+    {q:"Когда я расстроен(а), я чаще ем, чем обычно.", scale:"emo"},
+    {q:"Я ем больше, когда чувствую себе одиноким(ой).", scale:"emo"},
+    {q:"Стресс заставляет меня есть больше, чем обычно.", scale:"emo"},
+    {q:"Я часто ем, когда мне скучно.", scale:"emo"},
+    {q:"Я склонен(на) есть, чтобы почувствовать себя лучше эмоционально.", scale:"emo"},
+    // External (Экстернальное)
+    {q:"Я ем, когда вижу привлекательную еду, даже если не голоден(на).", scale:"ext"},
+    {q:"Реклама или витрины с едой побуждают меня перекусить.", scale:"ext"},
+    {q:"Я склонен(на) есть на праздниках или событиях, больше обычного.", scale:"ext"},
+    {q:"Когда другие едят рядом, я чаще присоединяюсь, даже если не хочу.", scale:"ext"},
+    {q:"Запахи или внешние сигналы заставляют меня искать еду.", scale:"ext"}
+  ];
+
+  const likert = ["Никогда","Редко","Иногда","Часто","Очень часто"];
+  const mainCard = document.getElementById('mainCard');
+  const intro = document.getElementById('intro');
+  const startBtn = document.getElementById('startBtn');
+  const qArea = document.getElementById('qArea');
+  const qText = document.getElementById('qText');
+  const optionsEl = document.getElementById('options');
+  const progFill = document.getElementById('progFill');
+  const deqbArea = document.getElementById('deqbArea');
+  const transition = document.getElementById('transition');
+  const deqbCard = document.getElementById('deqbCard');
+  const deqbQ = document.getElementById('deqbQ');
+  const scaleOptions = document.getElementById('scaleOptions');
+  const deqbProg = document.getElementById('deqbProg');
+  const resultArea = document.getElementById('resultArea');
+  const typeBadge = document.getElementById('typeBadge');
+  const typeName = document.getElementById('typeName');
+  const typeDesc = document.getElementById('typeDesc');
+  const resBar = document.getElementById('resBar');
+  const emoBar = document.getElementById('emoBar');
+  const extBar = document.getElementById('extBar');
+  const resVal = document.getElementById('resVal');
+  const emoVal = document.getElementById('emoVal');
+  const extVal = document.getElementById('extVal');
+  const synthesisText = document.getElementById('synthesisText');
+  const actionSteps = document.getElementById('actionSteps');
+  const savePng = document.getElementById('savePng');
+  const printPdf = document.getElementById('printPdf');
+  const restartBtn = document.getElementById('restartBtn');
+  const restartIntro = document.getElementById('restartIntro');
+
+  // State
+  let pIndex = 0;
+  let pAnswers = []; // store 'a','b','c','d'
+  let deIndex = 0;
+  let deAnswers = []; // store 0..4
+
+  const cyrLabels = ['А','Б','В','Г'];
+
+  // Start
+  startBtn.addEventListener('click', ()=>startPersonality());
+  restartBtn.addEventListener('click', ()=>location.reload());
+  restartIntro.addEventListener('click', ()=>location.reload());
+
+  function startPersonality(){
+    intro.style.display = 'none';
+    qArea.style.display = 'block';
+    pIndex = 0;
+    pAnswers = [];
+    renderPersonalityQuestion();
+    updateProg();
+  }
+
+  function renderPersonalityQuestion(){
+    const item = personalityQs[pIndex];
+    if(!item) return;
+    qText.textContent = item.q;
+    optionsEl.innerHTML = '';
+    ['a','b','c','d'].forEach((k, idx)=>{
+      const opt = document.createElement('div');
+      opt.className = 'option';
+      opt.dataset.key = k;
+      opt.innerHTML = '<div class="label">'+cyrLabels[idx]+'</div><div class="text">'+item[k]+'</div>';
+      opt.addEventListener('click', ()=>selectPersonalityOption(opt));
+      optionsEl.appendChild(opt);
+    });
+    // animate in (fixed): add .anim then in next frame add .show
+    qCardAnimateIn();
+  }
+
+  function qCardAnimateIn(){
+    const card = document.getElementById('qCard');
+    if(!card) return;
+    card.classList.add('anim');
+    // force reflow then add .show to transition to visible
+    requestAnimationFrame(()=>{ card.classList.add('show'); });
+    // remove classes after transition to keep DOM clean
+    setTimeout(()=>{ card.classList.remove('anim','show'); }, 600);
+  }
+
+  function updateProg(){
+    // Show progress for current question (1..N)
+    let perc = Math.round(((pIndex + 1) / personalityQs.length) * 100);
+    if(perc < 0) perc = 0;
+    if(perc > 100) perc = 100;
+    progFill.style.width = perc + '%';
+  }
+
+  function selectPersonalityOption(opt){
+    // visual selected state
+    Array.from(optionsEl.children).forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+    const key = opt.dataset.key;
+    pAnswers.push(key);
+    // small delay for visual then auto-advance
+    setTimeout(()=>{
+      pIndex++;
+      if(pIndex < personalityQs.length){
+        renderPersonalityQuestion();
+        updateProg();
+      } else {
+        // finish personality
+        progFill.style.width = '100%';
+        qArea.style.display = 'none';
+        showTransitionToDEBQ();
+      }
+    }, 340);
+  }
+
+  function showTransitionToDEBQ(){
+    transition.style.display = 'block';
+    // auto to DEBQ after 1.2s
+    setTimeout(()=>startDEBQ(), 1200);
+  }
+
+  // DEBQ functions
+  function startDEBQ(){
+    transition.style.display = 'none';
+    deqbArea.style.display = 'block';
+    deIndex = 0;
+    deAnswers = [];
+    renderDEBQQuestion();
+    updateDEBQProg();
+  }
+
+  function renderDEBQQuestion(){
+    const item = deqbQs[deIndex];
+    if(!item) return;
+    deqbQ.textContent = item.q;
+    scaleOptions.innerHTML = '';
+    likert.forEach((label, i)=>{
+      const p = document.createElement('div');
+      p.className = 'point';
+      p.textContent = label;
+      p.dataset.val = i;
+      p.addEventListener('click', ()=>selectDEOption(p));
+      scaleOptions.appendChild(p);
+    });
+    // animate safely
+    const card = document.getElementById('deqbCard');
+    if(card){
+      card.classList.add('anim');
+      requestAnimationFrame(()=>{ card.classList.add('show'); });
+      setTimeout(()=>{ card.classList.remove('anim','show'); }, 600);
+    }
+  }
+
+  function updateDEBQProg(){
+    let perc = Math.round(((deIndex + 1) / deqbQs.length) * 100);
+    if(perc < 0) perc = 0;
+    if(perc > 100) perc = 100;
+    deqbProg.style.width = perc + '%';
+  }
+
+  function selectDEOption(el){
+    // highlight
+    Array.from(scaleOptions.children).forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    const val = Number(el.dataset.val);
+    deAnswers.push(val);
+    // auto next
+    setTimeout(()=>{
+      deIndex++;
+      if(deIndex < deqbQs.length){
+        renderDEBQQuestion();
+        updateDEBQProg();
+      } else {
+        // finish
+        deqbProg.style.width = '100%';
+        deqbArea.style.display = 'none';
+        showResults();
+      }
+    }, 260);
+  }
+
+  // Compute results and synthesize
+  function showResults(){
+    resultArea.style.display = 'block';
+    // Personality tally
+    const tally = {a:0,b:0,c:0,d:0};
+    pAnswers.forEach(k=>tally[k] = (tally[k]||0)+1);
+    // map to types
+    const mapType = {a:'Перфекционист', b:'Опекун', c:'Достигатор', d:'Миротворец'};
+    // choose highest
+    let bestKey = 'a';
+    let bestVal = -1;
+    ['a','b','c','d'].forEach(k=>{
+      if(tally[k] > bestVal){ bestVal = tally[k]; bestKey = k; }
+      else if(tally[k] === bestVal){
+        // tie-breaker: priority order a,b,c,d
+        const order = ['a','b','c','d'];
+        if(order.indexOf(k) < order.indexOf(bestKey)) bestKey = k;
+      }
+    });
+    const type = mapType[bestKey];
+    typeBadge.textContent = 'Тип: ' + type;
+    typeName.textContent = type;
+
+    // Type descriptions (2 paragraphs each)
+    const descs = {
+      'Перфекционист': [
+        'Вы предъявляете высокие требования к себе и работе. В принятии решений и в привычках вы склонны стремиться к точности и контролю. Это помогает достигать качества, но может приводить к самообвинениям и строгому самоконтролю в еде.',
+        'В питании Перфекционист часто устанавливает строгие правила — ограничение порций, стремление к «идеальному» рациону. Это дает ощущение контроля, но при нарушениях может вызывать сильное чувство вины или периодические срывы.'
+      ],
+      'Опекун': [
+        'Вы ориентированы на отношения и заботу о других. Эмпатия и внимание к нуждам окружающих часто ставятся выше собственных потребностей. Вы хорошо чувствуете атмосферу и эмоциональное состояние людей рядом.',
+        'В еде Опекун склонен учитывать предпочтения других — может есть «за компанию» или выбирать еду, чтобы поддержать близких. Также эмоциональное состояние окружающих влияет на ваше собственное поведение при приёме пищи.'
+      ],
+      'Достигатор': [
+        'Вы мотивированы результатом и прогрессом. Быстро принимаете решения и придаёте значение эффективности. Давление сроков и амбиции мотивируют вас двигаться вперёд.',
+        'В питании Достигатор может есть на ходу, ориентируясь на время и удобство. Внешние стимулы (удобная или красивая еда) и плотный график часто определяют, когда и что вы едите.'
+      ],
+      'Миротворец': [
+        'Вы цените гармонию и комфорт. Предпочитаете избегать конфликтов и напряжения, сохраняете мягкий и уравновешенный подход к жизни.',
+        'В еде Миротворец склонен к умеренности и комфортному выбору: вы выбираете то, что не вызывает стресса. При конфликтных ситуациях можете снижать аппетит или, наоборот, искать еду как способ восстановить равновесие.'
+      ]
+    };
+
+    typeDesc.innerHTML = '<p style="margin:0 0 8px">'+descs[type][0]+'</p><p style="margin:0">'+descs[type][1]+'</p>';
+
+    // DEBQ scores: aggregate per scale
+    const scores = {res:0, emo:0, ext:0};
+    deqbQs.forEach((it, idx)=>{
+      if(it.scale && typeof deAnswers[idx] !== 'undefined'){
+        scores[it.scale] += deAnswers[idx];
+      }
+    });
+    // Each scale max = 5 items * 4 = 20
+    const maxPer = 20;
+    const resPerc = Math.round(scores.res / maxPer * 100);
+    const emoPerc = Math.round(scores.emo / maxPer * 100);
+    const extPerc = Math.round(scores.ext / maxPer * 100);
+
+    // Update bars
+    setTimeout(()=>{
+      resBar.style.width = resPerc + '%';
+      emoBar.style.width = emoPerc + '%';
+      extBar.style.width = extPerc + '%';
+    }, 60);
+    resVal.textContent = resPerc + '%';
+    emoVal.textContent = emoPerc + '%';
+    extVal.textContent = extPerc + '%';
+
+    // Synthesis: combine personality type + DEBQ patterns
+    const why = generateSynthesis(type, scores, {resPerc, emoPerc, extPerc});
+    synthesisText.innerHTML = why.synthesis;
+    actionSteps.innerHTML = '<ol style="margin:8px 0 0 18px;color:var(--muted)">'+why.actions.map(a=>'<li style="margin-bottom:8px">'+a+'</li>').join('')+'</ol>';
+  }
+
+  function generateSynthesis(type, scores, percObj){
+    // Build text based on combinations
+    const parts = [];
+    const actions = [];
+
+    // Personality-driven framing
+    if(type === 'Перфекционист'){
+      parts.push('Ваш перфекционизм задает высокую планку в самом подходе к еде. Строгие правила и самоконтроль помогают поддерживать порядок, но повышают риск эмоциональной реакции при нарушении диеты.');
+      if(percObj.resPerc > 55){
+        parts.push('Высокий уровень ограничительного питания подтверждает это: вы часто контролируете порции и придерживаетесь правил.');
+        actions.push('Практикуйте гибкие правила питания: замените «всё или ничего» на небольшие, выполнимые изменения.');
+      } else {
+        parts.push('Относительно низкий уровень ограничительного питания может означать, что строгие стандарты проявляются скорее в мыслях, чем в постоянных ограничениях.');
+        actions.push('Сфокусируйтесь на сострадательном отношении к себе: мягкая самокоррекция работает лучше, чем самокритика.');
+      }
+      if(percObj.emoPerc > 50){
+        parts.push('Эмоциональные триггеры могут вызывать переедание в моменты стресса — это конфликт между контролем и эмоциями.');
+        actions.push('Развивайте стратегии управления стрессом (короткие паузы, дыхание, прогулки) вместо еды.');
+      }
+    } else if(type === 'Опекун'){
+      parts.push('Вы ориентированы на других; забота и поддержка формируют многие ваши привычки, в том числе связанные с едой.');
+      if(percObj.emoPerc > 50){
+        parts.push('Высокий уровень эмоционального питания показывает, что эмоции (свои или чужие) сильно влияют на прием пищи.');
+        actions.push('Учитесь распознавать, когда вы едите из заботы или чтобы облегчить чужие эмоции — отделяйте свои потребности.');
+      } else {
+        parts.push('Эмоциональное питание не доминирует, но внешние обстоятельства и компании могут влиять на выбор еды.');
+        actions.push('Практикуйте осознанное питание при совместных трапезах: осознавайте свои сигналы голода.');
+      }
+      if(percObj.extPerc > 50){
+        parts.push('Склонность к экстернальному питанию означает, что окружение и атмосфера (мероприятия, запахи) побуждают к еде.');
+        actions.push('Создайте домашние ритуалы и структуру, чтобы снизить влияние внешних триггеров.');
+      }
+    } else if(type === 'Достигатор'){
+      parts.push('Ваш драйв достижений задает темп жизни — быстрые решения, плотный график и ориентация на результат влияют и на пищевое поведение.');
+      if(percObj.extPerc > 55){
+        parts.push('Высокий показатель экстернального питания указывает, что внешние стимулы (вид, запах, удобство) часто диктуют, когда и что вы едите.');
+        actions.push('Планируйте простые, питательные перекусы заранее, чтобы внешние соблазны не управляли приемами пищи.');
+      } else {
+        parts.push('Если экстернальное питание не превалирует, возможно, вы едите функционально — чтобы поддерживать энергию для задач.');
+        actions.push('Ставьте регулярные перерывы на еду в расписании, чтобы поддерживать уровень энергии без хаоса.');
+      }
+      if(percObj.resPerc > 50){
+        parts.push('Некоторое ограничение может быть инструментом для поддержания формы и продуктивности, но следите за балансом.');
+        actions.push('Избегайте крайностей в ограничениях — это поддержит стабильную работоспособность и настроение.');
+      }
+    } else if(type === 'Миротворец'){
+      parts.push('Вы цените комфорт и гармонию. В еде это проявляется в выборе спокойных и безопасных решений, которые не вызывают дискомфорта.');
+      if(percObj.emoPerc > 50){
+        parts.push('Эмоциональное питание может проявляться как поиск уюта в еде в ответ на дискомфорт или напряжение.');
+        actions.push('Ищите альтернативы комфорту: релаксация, короткие прогулки, хобби вместо еды как утешения.');
+      } else {
+        parts.push('Если эмоциональное питание низкое, вы часто используете еду как источник стабильности и удовольствия, а не как компенсацию.');
+        actions.push('Поддерживайте регулярность и выбирайте питательные варианты, которые дарят комфорт без переедания.');
+      }
+      if(percObj.extPerc > 50){
+        parts.push('Влияние внешних стимулов может выражаться в участии в общих трапезах и социальных мероприятиях.');
+        actions.push('Вырабатывайте небольшие правила для мероприятий: планируйте порции и варинаты, которые не нарушают комфорт.');
+      }
+    }
+
+    // Generic concluding paragraph
+    parts.push('<strong>Интеграция:</strong> ваш характер — это почва, а ваши привычки DEBQ — это то, как вы адаптируетесь к жизни через еду. Понимание обеих составляющих поможет построить устойчивую стратегию изменений.');
+
+    // Ensure at least 3 actions
+    while(actions.length < 3){
+      if(type === 'Достигатор') actions.push('Планируйте простые и быстрые полезные варианты еды заранее.');
+      else if(type === 'Перфекционист') actions.push('Практикуйте мягкие эксперименты: маленькие, достижимые изменения без черно-белого подхода.');
+      else if(type === 'Опекун') actions.push('Учитесь обращать внимание на собственный голод и насыщение, даже в заботе о других.');
+      else actions.push('Включайте в распорядок короткие практики восстановления (сон, движение, отдых).');
+    }
+
+    // Trim to 3 unique
+    const uniqueActions = Array.from(new Set(actions)).slice(0,3);
+
+    return {
+      synthesis: parts.map(p=>'<p style="margin:0 0 8px">'+p+'</p>').join(''),
+      actions: uniqueActions
+    };
+  }
+
+  // Export dashboard as PNG via SVG foreignObject approach
+  savePng.addEventListener('click', async ()=>{
+    const dashboard = document.querySelector('.dashboard');
+    try{
+      await exportNodeAsPNG(dashboard, {padding:24, filename:'deep-scan-result.png'});
+    }catch(e){
+      alert('Ошибка при сохранении: ' + e.message);
+    }
+  });
+
+  printPdf.addEventListener('click', ()=>{
+    // Open a printable window with the result content
+    const html = buildPrintHTML();
+    const w = window.open('', '_blank');
+    if(!w) { alert('Блокировщик всплывающих окон мешает печати. Разрешите всплывающие окна.'); return; }
+    w.document.write(html);
+    w.document.close();
+    // give time to render, then print
+    setTimeout(()=>{ w.focus(); w.print(); }, 600);
+  });
+
+  function buildPrintHTML(){
+    const dash = document.querySelector('.dashboard').cloneNode(true);
+    const styles = document.querySelector('style').innerHTML;
+    return `<!doctype html><html><head><meta charset="utf-8"><title>Результат — печать</title><style>${styles} body{background:white;margin:24px;}</style></head><body>${dash.outerHTML}</body></html>`;
+  }
+
+  // Utility: export node as PNG
+  async function exportNodeAsPNG(node, opts){
+    opts = opts || {};
+    const padding = opts.padding || 20;
+    const filename = opts.filename || 'result.png';
+    const clone = node.cloneNode(true);
+    const width = node.scrollWidth;
+    const height = node.scrollHeight;
+    const serialized = new XMLSerializer().serializeToString(clone);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width+padding*2}" height="${height+padding*2}">
+      <foreignObject x="${padding}" y="${padding}" width="${width}" height="${height}">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color: ${getComputedStyle(document.body).color};">
+          ${serialized}
+        </div>
+      </foreignObject>
+    </svg>`;
+    const svgBlob = new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const imgLoad = new Promise((res, rej)=>{
+      img.onload = ()=>res();
+      img.onerror = (e)=>rej(new Error('Не удалось загрузить изображение для экспорта.'));
+    });
+    img.src = url;
+    await imgLoad;
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    const blob = await new Promise(res=>canvas.toBlob(res,'image/png'));
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = URL.createObjectURL(blob);
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(()=>{ URL.revokeObjectURL(link.href); link.remove(); }, 6000);
+  }
+
+})();
+</script>
+</body>
+</html>
